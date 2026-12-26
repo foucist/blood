@@ -1,4 +1,5 @@
 import {useEffect, useRef} from "react"
+import {BLOOD_RED, colorChannels} from "./palette"
 import {Try} from "./Try"
 import {instantiate} from "./ExhibitWasm"
 import {NeoBloodCode} from "./NeoBloodCode"
@@ -29,6 +30,7 @@ type Liquid = {
 const lighting = `
 uniform highp sampler2D surface;
 uniform vec2 resolution;
+uniform vec3 bloodRed;
 uniform bool film, kawaii;
 const vec3 paper = vec3(.97,.951,.912);
 
@@ -51,7 +53,7 @@ vec4 light(vec3 normal) {
              + .91*shine(r,vec3(-.88,-.18,-.17),vec3(.095,.31,.70))
              + .64*shine(r,vec3(.62,.63,-.44),vec3(.31,.11,.65))
              + rim*sun*1.4;
-  vec3 red = vec3(.97,.037,.114)*(.65+.35*ruby);
+  vec3 red = bloodRed*(.65+.35*ruby);
   if (kawaii) red = mix(vec3(1.,.28,.55),vec3(1.,.72,.84),.3+.7*sun)*(.8+.28*ruby) + vec3(.8,.72,1.)*rim*.46;
   return vec4(mix(red,paper,smoothstep(.07,1.,spec)),.1+.87*ruby+.42*spec);
 }`
@@ -140,7 +142,7 @@ void main() {
   if (wet<=0.) return;
   vec4 lit = light(s.rgb);
   float gloss = smoothstep(.735,1.16,lit.a);
-  float fill = mix(min(1.,lit.a*lit.a),.012+.988*gloss*gloss,smoothstep(.19,.88,s.a));
+  float fill = mix(min(1.,lit.a*lit.a),.32+.68*gloss*gloss,smoothstep(.19,.88,s.a));
   color += vec4(lit.rgb,1.)*(wet*fill);
 }`
 
@@ -182,6 +184,7 @@ function plate(canvas:HTMLCanvasElement, marks:Float32Array, stride:number) {
   gl.enableVertexAttribArray(1)
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
   const resolution = gl.getUniformLocation(program,"resolution")
+  const bloodRed = gl.getUniformLocation(program,"bloodRed")
   const dustPitch = gl.getUniformLocation(program,"dustPitch")
   const film = gl.getUniformLocation(program,"film")
   const kawaii = gl.getUniformLocation(program,"kawaii")
@@ -196,6 +199,7 @@ function plate(canvas:HTMLCanvasElement, marks:Float32Array, stride:number) {
       }
       gl.viewport(0,0,canvas.width,canvas.height)
       gl.uniform2f(resolution,canvas.width,canvas.height)
+      gl.uniform3f(bloodRed,...colorChannels(BLOOD_RED).map(value=>value/255) as [number,number,number])
       gl.uniform1f(dustPitch,Math.round(dpr*2))
     },
     print(data:Uint8Array, count:number, target:number, edge:number, fade:number){
@@ -354,7 +358,7 @@ function exhibit(canvas:HTMLCanvasElement, stats:HTMLElement, wasm:Liquid) {
   ro.observe(canvas)
   const controller = new AbortController()
   const options = {signal:controller.signal}
-  const recolor = subscribeKawaii(()=>{ if (visible && !lost && !document.hidden) draw() })
+  const recolor = subscribeKawaii(()=>{ if (motion.matches && visible && !lost && !document.hidden) draw() })
   motion.addEventListener("change",sync,options)
   document.addEventListener("visibilitychange",sync,options)
   window.addEventListener("blur",release,options)
