@@ -1,3 +1,4 @@
+import {BLOOD_RED, BLOOD_RED_BRIGHT} from "./palette"
 import {benchmarks} from "./timings"
 import {loadReleases, renderChangelogPage} from "./changelog"
 import {cp,mkdir,rm} from "node:fs/promises"
@@ -16,7 +17,11 @@ for(const file of new Bun.Glob("*.{tsx,css}").scanSync("."))await cp(file,work+"
 for(const file of ["footer-signature.svg","favicon.svg"])await cp(work+"/public/"+file,out+"/"+file)
 await cp("./wasm-bin/airlock.wasm",out+"/examples.wasm")
 await cp("./wasm-bin/derived.wasm",out+"/derived.wasm")
-for(const file of ["Derived.ts","Halftone.ts","Sky.ts","Scribble.ts","Vacuum.ts","Cosmos.ts","Planets.ts","Atlas.ts","SfxVoice.ts","Click.ts","Comet.ts","Jump.ts","Dance.ts","StreamSfx.ts","BeatSfx.ts","AirlockSound.ts","stars.ts","Star.ts"])await cp(file,work+"/src/landing/"+file)
+for(const file of ["pallete.ts","Derived.ts","Halftone.ts","Sky.ts","Scribble.ts","Vacuum.ts","Cosmos.ts","Planets.ts","Atlas.ts","SfxVoice.ts","Click.ts","Comet.ts","Jump.ts","Dance.ts","StreamSfx.ts","BeatSfx.ts","AirlockSound.ts","stars.ts","Star.ts"])await cp(file,work+"/src/landing/"+file)
+// The CSS and graphics share the same OKLCH accent tokens.
+const paletteCss = (await Bun.file("./palette.css").text())
+  .replace("BLOOD_RED_BRIGHT", BLOOD_RED_BRIGHT).replace("BLOOD_RED", BLOOD_RED)
+await Bun.write(work+"/src/landing/palette.css", paletteCss)
 // Keep the archived menu usable from this subdirectory.
 const landing=work+"/src/landing/"
 // Pin the web frame reader to the same pkg/ui revision as beat-ui.wasm, and extract the live Beat.blood excerpt.
@@ -310,7 +315,7 @@ if(watch){
  await rm(out+"/build.txt",{force:true})
 }
 await Bun.write(out+"/index.html",page)
-const changelogCss = await Bun.file("./changelog.css").text()
+const changelogCss = paletteCss + "\n" + await Bun.file("./changelog.css").text()
 const changelogJs = await Bun.file("./changelog.js").text()
 await Bun.write(out+"/changelog.css", changelogCss)
 await Bun.write(out+"/changelog.js", changelogJs)

@@ -1,3 +1,4 @@
+import {bloodRedShader} from "./palette"
 import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { BloodRoll } from "./bloodDom"
 import { BloodBarEngine, type SpringSpec, loadBloodMotion } from "./bloodMotion"
@@ -86,7 +87,7 @@ uniform float wakes[${SHADER_MAX_ROWS}];   // the fraction a shortening bar's in
 uniform float flows[${SHADER_MAX_ROWS}];   // -1..1: how fast the tip is moving, positive while it grows
 
 const vec3 BG = vec3(10.0 / 255.0);                 // the sheet's ground, #0a0a0a
-const vec3 RED = vec3(220.0, 31.0, 58.0) / 255.0;   // the drop's printed crimson, #dc1f3a
+const vec3 RED = BLOOD_RED;
 const vec3 WET = vec3(244.0, 104.0, 118.0) / 255.0; // the same ink catching light at a moving tip
 const vec3 HATCH = vec3(0.135);
 const vec3 FRAME = vec3(0.165);
@@ -417,7 +418,7 @@ export function VoidBarsCanvas({
 
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type)!
-      gl.shaderSource(sh, src)
+      gl.shaderSource(sh, src.includes("BLOOD_RED") ? src.replace("BLOOD_RED", bloodRedShader()) : src)
       gl.compileShader(sh)
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
         gl.deleteShader(sh)

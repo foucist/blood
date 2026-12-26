@@ -64,7 +64,7 @@ html:has(.blood-sheet), body:has(.blood-sheet) {
   --bs-text: "OpenMono Kinky", "OpenMono Kinky Fallback", "Open Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --bs-wordmark: "Anton", Impact, "Arial Narrow Bold", sans-serif;
   --bs-ground: #0a0a0a;
-  --bs-red: #dc1f3a;
+  --bs-red: var(--blood-red);
   --bs-cap: 48px;
   --bs-s1: 8px;
   --bs-s2: 16px;

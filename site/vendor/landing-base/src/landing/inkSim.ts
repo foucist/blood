@@ -1,3 +1,4 @@
+import {bloodRedShader} from "./palette"
 import { useSyncExternalStore } from "react"
 
 /*
@@ -44,7 +45,7 @@ flat in float vSlide;
 uniform float uTime, uCell;
 out vec4 o;
 
-const vec3 RED = vec3(220.0, 31.0, 58.0) / 255.0;   // #dc1f3a
+const vec3 RED = BLOOD_RED;
 const vec3 WET = vec3(244.0, 104.0, 118.0) / 255.0; // the same ink catching light
 const vec3 PAPER = vec3(0.94);
 
@@ -112,7 +113,7 @@ export class InkLayer {
     const prog = gl.createProgram()
     for (const [type, src] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
       const sh = gl.createShader(type)!
-      gl.shaderSource(sh, src)
+      gl.shaderSource(sh, src.includes("BLOOD_RED") ? src.replace("BLOOD_RED", bloodRedShader()) : src)
       gl.compileShader(sh)
       gl.attachShader(prog, sh)
       gl.deleteShader(sh)

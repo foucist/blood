@@ -32,8 +32,8 @@
   --bs-surface-2: #161618;
   --bs-rule: #222120;
   --bs-rule-strong: #343230;
-  --bs-red: #dc1f3a;
-  --bs-red-bright: #ff4258;
+  --bs-red: var(--blood-red);
+  --bs-red-bright: var(--blood-red-bright);
   --bs-ink: #f4f2ee;
   --bs-ink-body: #c9c6c0;
   --bs-ink-2: #94918b;

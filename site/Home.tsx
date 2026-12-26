@@ -21,6 +21,7 @@ import { Incremental } from "./Incremental"
 import results from "./results.json"
 import "./sims.css"
 import "./landing.css"
+import "./palette.css"
 import "./home-preview.css"
 import "./Kawaii.css"
 
